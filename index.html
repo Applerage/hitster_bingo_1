@@ -27,7 +27,7 @@
   .tabs button { border: 0; background: transparent; padding: 11px 4px; border-radius: 10px; font-weight: 600; font-size: 16px; color: var(--muted); }
   .tabs button[aria-selected="true"] { background: var(--text); color: var(--bg); }
   .view[hidden], [hidden] { display: none !important; }
-
+ 
   /* Wheel */
   .stage { position: relative; width: min(100%, 440px); aspect-ratio: 1; margin: 6px auto 20px; }
   .stage .wheel-svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -58,7 +58,7 @@
   .c-decade { background: var(--purple); color: var(--on-purple); }
   .history { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
   .dot { width: 26px; height: 26px; border-radius: 50%; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
-
+ 
   /* Card */
   .now { border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; background: var(--bg-2); display: flex; justify-content: space-between; align-items: center; gap: 10px; transition: background-color .25s, color .25s; }
   .now b { font-size: 22px; font-weight: 800; }
@@ -72,7 +72,9 @@
   .tile.win { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--yellow); z-index: 1; }
   .banner { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--yellow); color: var(--on-yellow); font-weight: 800; font-size: 22px; text-align: center; }
   .foot { color: var(--muted); font-size: 13px; margin-top: 28px; line-height: 1.5; }
-
+  .pad { margin-top: 18px; }
+  .pad canvas { display: block; width: 100%; aspect-ratio: 2 / 1; border-radius: 14px; background: var(--bg-2); border: 2px solid var(--line); touch-action: none; cursor: crosshair; }
+ 
   /* Song / Spotify */
   .songbox { border-radius: 18px; background: var(--bg-2); min-height: 250px; display: grid; place-items: center; text-align: center; padding: 20px; gap: 6px; align-content: center; margin-bottom: 14px; }
   .songbox .q { font-size: 110px; font-weight: 800; line-height: 1; color: var(--pink); animation: pulse 1.6s ease-in-out infinite; }
@@ -90,7 +92,7 @@
   .setup code { background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: 3px 7px; word-break: break-all; font-size: 14px; user-select: all; }
   .setup a { color: var(--blue); }
   .check { display: flex; gap: 8px; align-items: center; font-size: 15px; }
-
+ 
   @media (prefers-reduced-motion: reduce) {
     #wheel { transition-duration: .5s !important; }
     .songbox .q { animation: none; }
@@ -103,13 +105,13 @@
     <h1>Hitster Bingo</h1>
     <div class="round" id="roundLabel">No songs yet</div>
   </header>
-
+ 
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-song" aria-selected="true" aria-controls="view-song">Song</button>
     <button role="tab" id="tab-spin" aria-selected="false" aria-controls="view-spin">Spinner</button>
     <button role="tab" id="tab-card" aria-selected="false" aria-controls="view-card">My card</button>
   </div>
-
+ 
   <!-- SONG -->
   <section class="view" id="view-song" role="tabpanel" aria-labelledby="tab-song">
     <!-- Logged out -->
@@ -124,14 +126,14 @@
       <input type="text" id="clientId" placeholder="Client ID" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button class="go" id="loginBtn">Log in with Spotify</button>
     </div>
-
+ 
     <!-- Logged in -->
     <div id="spMain" hidden>
       <div class="songbox" id="songBox" aria-live="polite"></div>
       <div class="now" id="songCat"><b>No spin yet</b><span>Starts with the first song</span></div>
       <button class="go" id="songBtn">Play song</button>
       <div class="msg" id="spMsg" aria-live="polite"></div>
-
+ 
       <div class="panel">
         <div class="row">
           <button class="btn" id="pauseBtn" hidden>Pause</button>
@@ -155,7 +157,7 @@
     </div>
     <div class="msg" id="spMsg2" aria-live="polite"></div>
   </section>
-
+ 
   <!-- SPINNER -->
   <section class="view" id="view-spin" role="tabpanel" aria-labelledby="tab-spin" hidden>
     <div class="stage">
@@ -163,12 +165,12 @@
       <svg class="wheel-svg" viewBox="0 0 400 400" aria-hidden="true"><g id="wheel"></g></svg>
       <button class="hub" id="spinBtn" aria-label="Spin the wheel">Spin</button>
     </div>
-
+ 
     <div class="result empty" id="result" aria-live="polite">
       <div class="big">Ready when you are</div>
       <div class="rule">Start a song on the Song tab and the wheel spins by itself, or tap Spin.</div>
     </div>
-
+ 
     <div class="panel">
       <div>
         <div class="label">Auto spin</div>
@@ -196,12 +198,22 @@
       <div class="row"><button class="btn ghost" id="resetGame">New game</button></div>
     </div>
   </section>
-
+ 
   <!-- CARD -->
   <section class="view" id="view-card" role="tabpanel" aria-labelledby="tab-card" hidden>
     <div class="now" id="now"><b>No spin yet</b><span>Spin on the Spinner tab</span></div>
     <div class="grid n5" id="grid"></div>
     <div class="banner" id="banner" hidden>Bingo!</div>
+    <div class="pad">
+      <div class="label">Your answer</div>
+      <canvas id="padCanvas" width="1000" height="500" aria-label="Drawing area for your answer"></canvas>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="penBtn" aria-pressed="true">Pen</button>
+        <button class="btn" id="eraserBtn" aria-pressed="false">Eraser</button>
+        <button class="btn ghost" id="clearPad">Clear</button>
+        <label class="check"><input type="checkbox" id="padAuto" checked> Clear on each new spin</label>
+      </div>
+    </div>
     <div class="panel">
       <div class="row">
         <label class="row" style="gap:8px">
@@ -215,7 +227,7 @@
     </div>
   </section>
 </div>
-
+ 
 <script>
 (function () {
   const CATS = [
@@ -229,7 +241,7 @@
   const $ = s => document.querySelector(s);
   const NS = "http://www.w3.org/2000/svg";
   const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
+ 
   const state = {
     enabled: Object.fromEntries(CATS.map(c => [c.id, true])),
     rot: 0, spinning: false, round: 0, history: [], current: null,
@@ -239,7 +251,7 @@
   const active = () => CATS.filter(c => state.enabled[c.id]);
   const varColor = c => `var(--${c.css})`;
   const varOn = c => `var(--on-${c.css})`;
-
+ 
   /* ================= Wheel ================= */
   function pt(r, deg) { const a = deg * Math.PI / 180; return [200 + r * Math.sin(a), 200 - r * Math.cos(a)]; }
   function el(name, attrs) { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
@@ -262,11 +274,12 @@
     for (let r = 176; r <= 196; r += 4) g.appendChild(el("circle", { cx: 200, cy: 200, r, fill: "none", stroke: "#ffffff", "stroke-opacity": .09, "stroke-width": 1 }));
     void g.getBoundingClientRect(); g.style.transition = "";
   }
-
+ 
   function spin() {
     if (state.spinning) return;
     const list = active(); if (!list.length) return;
     clearTimeout(state.finishTimer); stopCountdown();
+    if ($("#padAuto").checked) clearPad();
     const n = list.length, s = 360 / n, idx = Math.floor(Math.random() * n);
     const centre = (idx + 0.5) * s + (Math.random() - 0.5) * s * 0.7;
     const cur = ((state.rot % 360) + 360) % 360;
@@ -301,7 +314,7 @@
       d.className = "dot " + c.cls; d.textContent = n; d.title = "Song " + n + ": " + c.name; h.appendChild(d);
     });
   }
-
+ 
   /* Auto spin */
   function startCountdown() {
     stopCountdown(); state.countdown = parseInt($("#interval").value, 10); updateCountdown();
@@ -314,7 +327,7 @@
     b.setAttribute("aria-pressed", String(on)); b.textContent = "Auto: " + (on ? "on" : "off");
     if (on) { if (!state.spinning) { state.current ? startCountdown() : spin(); } } else stopCountdown();
   }
-
+ 
   /* Chips */
   function renderChips() {
     const box = $("#chips"); box.innerHTML = "";
@@ -330,7 +343,7 @@
       box.appendChild(b);
     });
   }
-
+ 
   /* Card */
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function newCard() {
@@ -370,7 +383,28 @@
       n.innerHTML = `<b>${c.name}</b><span>${c.rule}</span>`;
     });
   }
-
+ 
+  /* Answer pad */
+  const pad = $("#padCanvas"), pctx = pad.getContext("2d");
+  let drawing = false, erase = false, last = null;
+  function padPos(e) {
+    const r = pad.getBoundingClientRect();
+    return [(e.clientX - r.left) * pad.width / r.width, (e.clientY - r.top) * pad.height / r.height];
+  }
+  function padLine(a, b) {
+    pctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
+    pctx.strokeStyle = "#f3eefb"; pctx.lineWidth = erase ? 40 : 7; pctx.lineCap = "round"; pctx.lineJoin = "round";
+    pctx.beginPath(); pctx.moveTo(a[0], a[1]); pctx.lineTo(b[0], b[1]); pctx.stroke();
+  }
+  pad.addEventListener("pointerdown", e => { e.preventDefault(); drawing = true; pad.setPointerCapture(e.pointerId); last = padPos(e); padLine(last, [last[0] + 0.01, last[1]]); });
+  pad.addEventListener("pointermove", e => { if (!drawing) return; e.preventDefault(); const p = padPos(e); padLine(last, p); last = p; });
+  ["pointerup", "pointercancel"].forEach(t => pad.addEventListener(t, () => { drawing = false; }));
+  function clearPad() { pctx.clearRect(0, 0, pad.width, pad.height); }
+  function setTool(e) { erase = e; $("#penBtn").setAttribute("aria-pressed", String(!e)); $("#eraserBtn").setAttribute("aria-pressed", String(e)); }
+  $("#penBtn").onclick = () => setTool(false);
+  $("#eraserBtn").onclick = () => setTool(true);
+  $("#clearPad").onclick = clearPad;
+ 
   /* ================= Spotify ================= */
   const AUTH = "https://accounts.spotify.com", API = "https://api.spotify.com/v1";
   const REDIRECT = location.origin + location.pathname;
@@ -379,7 +413,7 @@
   const LSset = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const LSdel = k => { try { localStorage.removeItem(k); } catch (e) {} };
   const sp = { me: null, tracks: [], pool: [], cur: null, phase: "idle", playing: false, busy: false };
-
+ 
   const spMsg = t => { $("#spMsg").textContent = t || ""; $("#spMsg2").textContent = $("#spMain").hidden ? (t || "") : ""; };
   const rnd = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, b => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"[b % 62]).join(""); };
   async function challenge(v) {
@@ -430,7 +464,7 @@
     try { await tokenReq({ grant_type: "authorization_code", code: p.get("code"), redirect_uri: REDIRECT, client_id: LSget("sp_client"), code_verifier: LSget("sp_verifier") }); }
     catch (e) { spMsg(e.message); }
   }
-
+ 
   function showSpotify() {
     const on = !!LSget("sp_refresh");
     $("#spSetup").hidden = on; $("#spMain").hidden = !on;
@@ -532,7 +566,7 @@
     $("#pauseBtn").hidden = sp.phase === "idle";
     $("#pauseBtn").textContent = sp.playing ? "Pause" : "Resume";
   }
-
+ 
   /* ================= Tabs & wiring ================= */
   function showTab(which) {
     ["song", "spin", "card"].forEach(k => { $("#view-" + k).hidden = k !== which; $("#tab-" + k).setAttribute("aria-selected", String(k === which)); });
@@ -568,10 +602,11 @@
   document.addEventListener("keydown", e => {
     if (e.code === "Space" && !$("#view-spin").hidden && !/^(BUTTON|SELECT|INPUT)$/.test(document.activeElement.tagName)) { e.preventDefault(); spin(); }
   });
-
+ 
   renderChips(); buildWheel(); renderHistory(); newCard(); showSpotify();
   handleRedirect().then(() => { if (LSget("sp_refresh")) startLoggedIn(); else showSpotify(); });
 })();
 </script>
 </body>
 </html>
+ 
